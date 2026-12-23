@@ -1,0 +1,19 @@
+function testUnbalanceOrbitMatchesLinear()
+% At constant full speed the nonlinear simulation's synchronous orbit at the sensors matches the linear
+% unbalance response that the run-up study and the page's scopes use.
+p = amb.defaultParameters();
+q = amb.model.rotorProperties(p);
+[state, controller] = amb.sim.levitatedState(q, p);
+spin = q.maxSpeed_radps;
+scenario = struct('duration_s', 0.12, 'state', state, 'controller', controller, 'spin_radps', spin, 'spinRate_radps2', 0, ...
+    'noise', false, 'load', [], 'injection', [], 'recordEvery', 1);
+out = amb.sim.simulate(p, scenario);
+keep = out.time_s > 0.07;
+t = out.time_s(keep);
+basis = exp(-1i * spin * t);
+measured = 2 * mean((out.sensor_m(keep, :) - mean(out.sensor_m(keep, :))) .* basis);
+linear = amb.analysis.unbalanceResponse(p.speed.max_rpm, q, p);
+predicted = linear.sensor * q.unbalance_kgm;
+relative = max(abs(measured - predicted)) / max(abs(predicted));
+assert(relative < 0.03, 'synchronous orbit differs from the linear prediction by %.1f%%', 100 * relative);
+end
