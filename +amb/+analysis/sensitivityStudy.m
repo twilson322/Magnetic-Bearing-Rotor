@@ -1,28 +1,28 @@
-function result = sensitivityStudy(p)
-%SENSITIVITYSTUDY Peak sensitivity of every control channel at each spin speed, with the full curves at
-%   standstill and full speed, and the closed loop's stability at each speed.
-q = amb.model.rotorProperties(p);
-nyquist = p.control.rate_Hz / 2;
+function result = sensitivityStudy(parameters)
+%SENSITIVITYSTUDY Peak sensitivity of every control channel at each spin speed, with the full curves
+%   at standstill and full speed, and the closed loop's stability at each speed.
+rotor = amb.model.rotorProperties(parameters);
+nyquist = parameters.control.rate_Hz / 2;
 frequencies = logspace(0, log10(0.998 * nyquist), 400);
-rpm = p.speed.sensitivity_rpm;
+rpm = parameters.speed.sensitivity_rpm;
 result.rpm = rpm;
 result.frequencies_Hz = frequencies;
 result.peak = zeros(size(rpm));
 result.peakFrequency_Hz = zeros(size(rpm));
 result.channelPeaks = zeros(numel(rpm), 4);
 result.maxMagnitude = zeros(size(rpm));
-for k = 1:numel(rpm)
-    spin = rpm(k) * pi / 30;
-    s = amb.control.loopSensitivity(spin, q, p, frequencies);
-    result.peak(k) = s.peak;
-    result.peakFrequency_Hz(k) = s.peakFrequency_Hz;
-    result.channelPeaks(k, :) = s.channelPeaks;
-    loop = amb.control.closedLoop(spin, q, p);
-    result.maxMagnitude(k) = max(loop.magnitude);
-    if k == 1
+for rpmIndex = 1:numel(rpm)
+    spin = rpm(rpmIndex) * pi / 30;
+    s = amb.control.loopSensitivity(spin, rotor, parameters, frequencies);
+    result.peak(rpmIndex) = s.peak;
+    result.peakFrequency_Hz(rpmIndex) = s.peakFrequency_Hz;
+    result.channelPeaks(rpmIndex, :) = s.channelPeaks;
+    loop = amb.control.closedLoop(spin, rotor, parameters);
+    result.maxMagnitude(rpmIndex) = max(loop.magnitude);
+    if rpmIndex == 1
         result.standstill = s.magnitude;
     end
-    if k == numel(rpm)
+    if rpmIndex == numel(rpm)
         result.fullSpeed = s.magnitude;
     end
 end

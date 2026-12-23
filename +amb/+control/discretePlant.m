@@ -1,8 +1,8 @@
-function plant = discretePlant(spin, q, p)
-%DISCRETEPLANT The linear plant at spin (rad/s) sampled at the controller rate with its input held between
-%   samples, exactly, from the matrix exponential of the augmented system.
-continuous = amb.model.linearPlant(spin, q, p);
-period = 1 / p.control.rate_Hz;
+function plant = discretePlant(spin, rotor, parameters)
+%DISCRETEPLANT The linear plant at spin (rad/s) sampled at the controller rate with its input held
+%   between samples, exactly, from the matrix exponential of the augmented system.
+continuous = amb.model.linearPlant(spin, rotor, parameters);
+period = 1 / parameters.control.rate_Hz;
 n = size(continuous.A, 1);
 m = size(continuous.B, 2);
 augmented = expm([continuous.A, continuous.B; zeros(m, n + m)] * period);

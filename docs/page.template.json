@@ -1,259 +1,205 @@
 {
-  "summary": "A simulated compressor rotor on magnetic bearings that spins through its first bending mode to {maxRpm} rpm, with a speed-scheduled controller inside ISO 14839 zone A, and that lands on its backup bearings and lifts off again at full speed.",
-  "coverAlt": "A compressor rotor with a bladed impeller held between two copper-wound magnetic bearings on a chrome-yellow background",
-  "dek": "A compressor rotor held in the air by two active magnetic bearings, with nothing touching at any speed. I first treated the rotor as rigid and tuned a {controlRateKhz} kHz digital PID for each bearing axis. Then I let the shaft bend. Its first bending mode sits at {bend1Rpm} rpm, inside the running range, and the PID shakes it apart. A new controller holds it, cancels its unbalance and catches it after a power failure at full speed.",
-  "figures": [
-    {
-      "value": "{bend1Rpm} rpm",
-      "label": "speed of the shaft's first bending mode, which the rotor has to pass on the way to {maxRpm} rpm"
-    },
-    {
-      "value": "{flexWorstDb} dB",
-      "label": "highest peak sensitivity of the flexible rotor at any speed, against the ISO 14839-3 zone A limit of {zoneALimitDb} dB"
-    },
-    {
-      "value": "{forceCut}%",
-      "label": "cut in the rotating bearing force at {maxRpm} rpm from canceling the unbalance"
-    },
-    {
-      "value": "{dropContactMs} ms",
-      "label": "from the power returning at full speed until the rotor is clear of its backup bearings for good"
-    }
-  ],
-  "benchIntro": "This is the study's model running in your browser at the controller's {controlRateKhz} kHz rate. Drag the dot on the tuning map to set the bearing's stiffness and damping gains. The sensitivity peak updates as you drag. Press Lift to raise the rotor off its backup bearings, then press Hammer test to hit the impeller harder each time until the rotor touches down.",
-  "benchNote": "The hammer test plays a tenth of a second after each hit, slowed {slowdown} times. Its score is the largest hit the bearing holds, found to within {toleranceN} N the same way the study finds it. Only tunings inside zone A count, because a bearing that only holds a big hit while ringing near instability would fail commissioning. The journal's motion in the end view is drawn {drawScale} times larger than it is, and each coil glows with its current.",
-  "spinIntro": "Pick a speed and a balance grade to see the steady orbit the unbalance drives at each bearing's sensors, using the study's tuning. The dashed ring on each scope marks the zone A limit.",
-  "spinNote": "Balance grade G is the impeller's eccentricity times the rotor's top speed, in mm/s. G{grade} is typical for a compressor rotor. The orbits come from the linear unbalance response, which a test checks against the nonlinear simulation at full speed.",
-  "story": [
-    {
-      "heading": "Why Float a Rotor",
-      "text": "A magnetic bearing holds a shaft with electromagnets instead of balls or an oil film, so nothing touches and nothing wears. Compressors, blowers and flywheels use them to spin faster and cleaner than other bearings allow. The catch is that an electromagnet only pulls, and its pull grows as the rotor comes closer. Left alone, a magnet either drops the rotor or snaps it against the pole. Every bearing axis needs a feedback loop running thousands of times a second."
-    },
-    {
-      "heading": "The Model",
-      "text": "The rotor is a {shaftLengthMm} mm steel shaft carrying a thrust collar, a motor rotor and an impeller that hangs past the second bearing, {massKg} kg in all, rigid in this part. Each of the two radial bearings has a pair of opposing magnets on each axis, with a {biasA} A bias current and the poles {airGapMm} mm from the rotor. The force law is the full nonlinear one, with each coil's current clipped at zero and at {maxCurrentA} A. Each coil pair is an inductor with resistance and back EMF, driven by an amplifier that tops out at {maxVoltageV} V, and eddy currents delay the force by {eddyUs} µs. Backup bearings with {clearanceUm} µm of clearance catch the rotor when the magnets let go."
-    },
-    {
-      "heading": "The Controller",
-      "text": "Each of the four sensor axes has its own PID, sampled at {controlRateKhz} kHz with one sample of computation delay and clipped to the coils' current range. The sensors sit {sensorOffsetMm} mm outboard of the magnets, so the controller never measures exactly where it pushes. I analyze the loop in discrete time with the plant sampled exactly, so the stability and sensitivity numbers describe the controller as it runs, not a continuous approximation of it."
-    },
-    {
-      "heading": "How It Is Judged",
-      "text": "ISO 14839 gives magnetic bearings their own acceptance tests. Part 2 of the standard grades vibration by the largest displacement at the sensors as a share of the backup bearing clearance, and zone A, for a newly commissioned machine, ends at {zoneAPercent}% of it. Part 3 grades stability by the peak of each loop's sensitivity function, measured by injecting a sine into the controller, and zone A ends at a peak of 3, which is {zoneALimitDb} dB."
-    },
-    {
-      "heading": "The Flexible Rotor",
-      "text": "The shaft becomes {flexElements} beam elements with the disks on them, and I keep its first {simulatedModes} bending modes. A Kalman filter estimates how the shaft bends from four position sensors, and LQR gains damp the bending with the magnets. The controller is designed at {scheduleCount} speeds and interpolated, because the spin splits every bending frequency in two."
-    }
-  ],
-  "section": [
-    "The rotor and its bearings, taken apart. The rotor moves as one rigid body in this part. The magnets, sensors and backup bearings are fixed to the casing."
-  ],
-  "sectionLabels": [
-    [
-      "impeller",
-      "Impeller, {impellerKg} kg, hanging past bearing B"
-    ],
-    [
-      "motor",
-      "Motor rotor, {motorKg} kg"
-    ],
-    [
-      "collar",
-      "Thrust collar, {collarKg} kg"
-    ],
-    [
-      "shaft",
-      "Shaft, {shaftLengthMm} mm long and {shaftDiameterMm} mm across"
-    ],
-    [
-      "bearingA",
-      "Bearing A, eight poles with copper coils"
-    ],
-    [
-      "bearingB",
-      "Bearing B, carrying {bearingBShare}% of the weight"
-    ],
-    [
-      "sensor",
-      "Displacement sensors, {sensorOffsetMm} mm outboard"
-    ],
-    [
-      "backup",
-      "Backup bearing, {clearanceUm} µm clearance"
-    ]
-  ],
-  "results": [
-    {
-      "heading": "The Shaft Bends inside the Running Range",
-      "text": [
-        "Part 1 treated the rotor as rigid. It is not. The finite-element shaft bends at {bend1Hz} Hz and {bend2Hz} Hz, and at {maxRpm} rpm the unbalance pushes on it {topHz} times a second. On the way up it passes the first bending mode at about {bend1Rpm} rpm.",
-        "The sensor beside bearing A sits almost exactly on a point where the second mode does not move, while the magnets there still push on it. The controller cannot see that mode from that end, which is part of what makes it hard to control."
-      ],
-      "chart": "@bendingShapes"
-    },
-    {
-      "heading": "The New Controller Stays inside Zone A, and the PID Goes Unstable",
-      "text": [
-        "On the flexible rotor, Part 1's PID is unstable at every speed. Its second bending mode at {pidFailHz} Hz grows {pidGrowTimes} times every 10 ms.",
-        "The new controller is designed on {designedModes} bending modes and tested on {simulatedModes}. Its worst peak sensitivity is {flexWorstDb} dB, inside zone A at every speed, and it damps the first two bending modes by at least {bend1Damping}% and {bend2Damping}%."
-      ],
-      "chart": "@flexSensitivity"
-    },
-    {
-      "heading": "Canceling the Unbalance Cuts the Bearing Force by {forceCut}% at Full Speed",
-      "text": [
-        "The rotor is balanced to ISO grade G{grade}, and what is left still shakes the bearings once per turn. The canceller measures the vibration at the spin frequency and adds a current at that same frequency, which it adjusts until the vibration and the current it takes are both small. At {maxRpm} rpm the rotating force falls from {forcePlain} to {forceCancelled} N and the current from {currentPlain} to {currentCancelled} A.",
-        "It has a cost. While the run-up crosses the first bending mode, the canceller lags behind the changing vibration, and the impeller moves up to {runupImpellerCancelled} µm instead of {runupImpellerPlain} µm."
-      ],
-      "chart": "@cancelForce"
-    },
-    {
-      "heading": "The Rotor Lifts Off Again after a Power Failure at Full Speed",
-      "text": [
-        "The magnets lose power for {dropOffMs} ms at {maxRpm} rpm. The rotor falls, hits its backup bearings with up to {dropPeak} N, about {dropWeights} times its weight, and settles at the bottom. When the power returns, the controller lifts it clear in {dropContactMs} ms. It did so in all {dropPhases} runs where I moved the moment of return around one turn of the shaft.",
-        "Friction decides whether there is a rotor left to lift. Up to a coefficient of {frictionSafe} the shaft slides and stays at the bottom. At {frictionLost} the friction drives it around the bearing against its spin, faster and faster. It is still climbing when the power returns, and {whirlTimeMs} ms after the failure it reaches the magnets. Machines avoid this with rolling-element backup bearings that spin up with the shaft."
-      ],
-      "chart": "@dropTable"
-    },
-    {
-      "heading": "The Controller Accepts a Shaft up to {toleratedSoftening}% Softer Than Modeled",
-      "text": [
-        "A shaft with loosely fitted disks bends more easily than its drawing says. I changed the shaft's stiffness in the simulation and left the controller alone. It stays inside zone A down to {toleratedSoftening}% less stiffness. A stiffer shaft is no problem."
-      ],
-      "chart": "@tolerance"
-    },
-    {
-      "heading": "Sine Sweeps Find the Shaft the Machine Has",
-      "text": [
-        "For a shaft {actualSoftening}% softer than modeled, the controller is stable up to {beforeStableTo} rpm and unstable above. The rotor can still be held standing still, so that is where I measured it. I injected a sine into each bearing at {measuredPoints} frequencies, computed the response from the noisy sensors, and fitted the shaft's stiffness and the magnets' two constants.",
-        "The fit puts the first bending mode at {foundBend} Hz against the actual {actualBend} Hz, and the magnet constants within 1%. A controller redesigned from it is stable at every speed with a peak sensitivity of {afterDb} dB."
-      ],
-      "chart": "@identified"
-    },
-    {
-      "heading": "The Gyroscopic Model Matches an Independent Solution",
-      "chart": "@campbell",
-      "text": [
-        "A spinning rotor's whirl modes split. The forward one, turning with the spin, stiffens, and the backward one softens. Before trusting the closed loop I checked the rotor's equations alone. With plain springs in place of the magnets and controller, the whirl frequencies from the simulation's equations match an independent quartic written in complex coordinates to a relative {springCheck} at every speed from 0 to {maxRpm} rpm.",
-        "The chart shows the closed loop. Its forward modes cross the once-per-revolution line at {critical1} rpm and {critical2} rpm, the rotor's two rigid-body critical speeds. Every mode keeps at least {minDampingPercent}% damping, so the run-up passes both without a resonance. At standstill the lower pair starts {standstillSplit} Hz apart, because carrying the weight raises the magnets' negative stiffness in the vertical direction only."
-      ]
-    },
-    {
-      "heading": "As a Rigid Rotor, Sensitivity Stays in Zone A at Every Speed",
-      "chart": "@sensitivity",
-      "text": [
-        "Peak sensitivity is the standard's measure of how close a loop is to instability. A peak of 2, or 6 dB, means a disturbance at that frequency comes back doubled. I computed it from the sampled loop with all four loops closed, which is what the standard's sine-injection measurement sees, and a test repeats that measurement in the nonlinear simulation.",
-        "The worst channel, {worstChannel}, peaks at {worstDb} dB at {worstHz} Hz. Spin moves the peak by less than {sensitivitySpread} dB across the speed range, because the rotor's polar inertia is only {inertiaRatioPercent}% of its transverse inertia."
-      ]
-    },
-    {
-      "heading": "Lifting Off the Backup Bearings",
-      "chart": "@lift",
-      "text": [
-        "The rotor starts resting on its backup bearings with the integrators empty. The controller asks for its full {liftPeakCurrent} A of control current at once, which puts the upper coils at their {maxCurrentA} A limit, and the amplifier sits on its {maxVoltageV} V limit for {liftSaturationMs} ms while the coil current builds.",
-        "The rotor leaves the backup bearings after {liftoffMs} ms, overshoots center by {overshootUm} µm and stays within {settleBandUm} µm of center from {settleMs} ms on. It never touches the backup bearings again."
-      ]
-    },
-    {
-      "heading": "The Run-Up Uses a Tenth of Zone A",
-      "chart": "@runup",
-      "text": [
-        "The rotor spins from rest to {maxRpm} rpm in {runupSeconds} s with grade G{grade} unbalance at the impeller, {noiseUm} µm of sensor noise and {runoutUm} µm of once-per-revolution sensor runout. The largest displacement the sensors measured was {runupMaxUm} µm, {zoneSharePercent}% of the zone A limit. Most of it is noise and runout. The rotor's own unbalance orbit peaks at {linearMaxOrbitUm} µm near {linearMaxOrbitRpm} rpm.",
-        "Unbalance does not limit this machine. From the linear response, leaving out noise, the amplifier's voltage would run out at balance grade G{gradeVoltage}, the coil current at G{gradeCurrent} and zone A at G{gradeZoneA}. A rotor balanced {gradeMargin} times worse than G{grade} would still run."
-      ]
-    },
-    {
-      "heading": "The Coils' Current Sets the Largest Sudden Load",
-      "chart": "@step",
-      "text": [
-        "A sudden downward load at the impeller is the hardest case for this layout, because the impeller hangs past bearing B and the lever multiplies the force there. The bearings hold {stepN} N. At {failN} N the controller asks for more than the coils' {maxCurrentA} A, and the journal at bearing B sinks into its backup bearing before the controller recovers.",
-        "Removing the amplifier's voltage limit changes nothing. The answer is still {stepUnlimitedN} N, so current is the limit, not voltage. Applied slowly, the same coils carry {staticN} N."
-      ]
-    }
-  ],
-  "log": [
-    {
-      "title": "Part 1's Controller Would Have Shaken the Machine Apart",
-      "symptom": "The PID that passed every check in Part 1 was unstable on the flexible rotor at every speed, including standstill.",
-      "cause": "Part 1 left out bending. At {pidFailHz} Hz the PID, the coils and the delay together push the second bending mode in the wrong direction.",
-      "fix": "The multivariable controller includes the bending modes in its design. Part 1's results stay on this page as what they are, a rigid-rotor study."
-    },
-    {
-      "title": "The Lift Failed Because of My Time Step",
-      "symptom": "After a drop at full speed the rotor lifted and then spiraled out of control, while at 10,000 rpm it lifted every time. I redesigned the restart twice.",
-      "cause": "The simulation, not the controller, was unstable. A simple explicit time step adds a little energy to a spinning shaft every step, and at full speed that outran the damping. A five times shorter step made the problem disappear.",
-      "fix": "The shaft's own motion is now stepped with its exact solution. The original controller lifts the rotor without any of the redesigns, which I removed."
-    },
-    {
-      "title": "The Fit Stopped at the Wrong Stiffness",
-      "symptom": "The first identification matched the measured response badly and reported a shaft 2% softer when it was 10% softer.",
-      "cause": "Near a resonance, moving the modeled peak toward the measured one first makes the match worse, so the search stopped early.",
-      "fix": "The fit now scans the stiffness from half to one and a half times the model before it refines. It finds the first bending mode within 1%."
-    },
-    {
-      "title": "The Derivative Gain Was {derivativeFactor} Times What I Set",
-      "symptom": "My first gain scan gave sensitivity peaks several decibels lower than a continuous-time estimate of the same controller.",
-      "cause": "I discretized the derivative filter and kept its continuous corner frequency as the output scale. At a {firstFilterHz} Hz corner and {controlRateKhz} kHz sampling, that makes the low-frequency derivative gain {derivativeFactor} times the value I set.",
-      "fix": "The filter's output is now scaled by its step per sample divided by the sample period, so the term equals the derivative gain times the rate of change at low frequency. I redid the gain scan with the corrected controller."
-    },
-    {
-      "title": "Coil Currents Went Negative",
-      "symptom": "Past a certain size, a larger control current made the magnet pull less instead of more.",
-      "cause": "The force law used the bias plus and minus the control current. Past the bias, the far coil's current went negative, and because force goes with the current squared it started pulling again. A unipolar amplifier cannot reverse a coil's current.",
-      "fix": "Each coil's current is clipped at zero and at the {maxCurrentA} A limit, and the controller's output is clipped to match. A test checks both clips."
-    },
-    {
-      "title": "The Sine-Injection Test Failed on One Axis",
-      "symptom": "Measuring sensitivity by sine injection in the nonlinear simulation matched the analysis on the horizontal channels and came out higher on bearing B's vertical channel.",
-      "cause": "I had linearized the magnets at zero control current. Carrying the weight takes {operatingCurrentB} A at bearing B, and the magnets' negative stiffness grows with the square of the current, so it is {stiffnessRiseB}% higher there.",
-      "fix": "The linear model now linearizes at the weight-carrying operating point, and the injection test matches the analysis on every channel."
-    },
-    {
-      "title": "The Lowest Sensitivity Made a Soft Bearing",
-      "symptom": "My first tuning chased the lowest sensitivity peak and reached {firstDb} dB. It dropped the rotor onto its backup bearing under a {firstStepN} N load, and sensor noise through its {firstFilterHz} Hz derivative filter pushed the amplifier to its voltage limit in {noiseShareFirst}% of samples.",
-      "cause": "Sensitivity measures how close the loop is to instability, not how stiff the bearing is. Lower gains gave a well-damped loop that a moderate load could push into the backup bearing, and a high filter corner passed sensor noise straight to the amplifier.",
-      "fix": "The final tuning doubles the proportional gain and lowers the filter corner to {filterHz} Hz. It gives up {dbGiven} dB of sensitivity, still well inside zone A, for {stepGainPercent}% more load, and noise no longer reaches the voltage limit."
-    }
-  ],
-  "testIntro": "{testCount} automated tests run in about {testSeconds} s. Each one checks a result against something computed a different way.",
-  "tests": [
-    "Mass, center of mass and transverse inertia match the rotor cut into thousands of thin slices.",
-    "The magnets' force-current gain and negative stiffness match finite differences of the nonlinear force law, and the coil currents clip at zero and at the current limit.",
-    "The rotor's equations on plain springs match the complex-coordinate quartic at every checked speed, with forward whirl rising and backward whirl falling.",
-    "The linear plant matches a numerical Jacobian of the nonlinear plant at the weight-carrying operating point, at standstill and at full speed.",
-    "Without control the rotor has four unstable motions, and the sampled closed loop is stable at every studied speed.",
-    "A sine injected into the nonlinear simulation's controller output reproduces the computed sensitivity.",
-    "Lifted from the backup bearings, the rotor settles at center without touching them again.",
-    "At full speed, the nonlinear simulation's unbalance orbit matches the linear unbalance response.",
-    "A backup clearance larger than the distance from rotor to pole is rejected with a message that names the parameter.",
-    "A thin bare shaft's bending frequencies match the exact ones of a free beam, and the flexible rotor weighs the same as the rigid one.",
-    "With a shaft ten thousand times stiffer, the flexible model responds like Part 1's rigid model at full speed.",
-    "The new controller keeps the flexible rotor stable inside zone A, also between its design speeds, and Part 1's PID does not.",
-    "No small change improves the cancellation current, and the run-up's vibration matches the formula it is based on.",
-    "The converted magnet current gives the linear model's force anywhere inside the backup clearance."
-  ],
-  "notes": [
-    {
-      "heading": "Where the Numbers Come From",
-      "text": "Every number on this page is computed by tools/export_web_data.py from the saved studies in results/. All studies run from one parameter file."
-    },
-    {
-      "heading": "What the Model Leaves Out",
-      "text": "The magnets are lumped, with no flux saturation, no fringing and no coupling between axes. The amplifier is a current loop with a voltage limit rather than a switching stage. The shaft has no internal damping that would act at high speed, and the disks are rigid. The backup bearings are springs with friction, and they do not spin up, heat or wear."
-    },
-    {
-      "heading": "About the Bench Above",
-      "text": "The rotor in your browser is the study's model ported to JavaScript, and it reproduces the study's lift-off and its largest loads for both tunings. Each square of the tuning map is a gain pair from the study's grid, colored by the stability and sensitivity the study computed for it."
-    },
-    {
-      "heading": "References",
-      "text": "ISO 14839-2 (2004) and ISO 14839-3 (2006) for the vibration and stability zones. Schweitzer and Maslen (2009), Magnetic Bearings, for the force law and the differential driving mode. ISO 1940-1 for balance grades."
-    }
-  ],
-  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('campbell')      % seconds\nrunStudy('sensitivity')   % seconds\nrunStudy('lift')          % under a minute\nrunStudy('runup')         % a few minutes\nrunStudy('step')          % a few minutes\nrunStudy('map')           % under a minute\nrunStudy('flexible')      % seconds\nrunStudy('cancel')        % about 2 minutes\nrunStudy('drop')          % about 5 minutes\nrunStudy('identify')      % about 2 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
-  "drop": {
-    "intro": "At {maxRpm} rpm the magnets lose power for {dropOffMs} ms. These are end views of both bearings. The dot is the shaft's center, the dashed ring is where it touches the backup bearing and the solid ring is where it would hit the magnets. The path is blue without power and dark once the power is back.",
-    "note": "The path is recorded from the study. The shaft's center moves {clearanceUm} µm before it touches."
+ "summary": "A simulated compressor shaft that floats on magnets at {maxRpm} rpm and catches itself after a power failure.",
+ "coverAlt": "A compressor rotor with a bladed impeller held between two copper-wound magnetic bearings on a chrome-yellow background",
+ "dek": "This shaft weighs {massKg} kg, spins {maxRpm} times a minute and touches nothing. Electromagnets hold it in the air. They only pull, so without a computer the shaft would snap to one side at once. I simulated the shaft, its magnets and the controller that corrects them ten thousand times a second.",
+ "figures": [
+  {
+   "value": "{bend1Rpm} rpm",
+   "label": "speed at which the shaft starts to bend like a jump rope. It has to pass through this on the way up"
+  },
+  {
+   "value": "{flexWorstDb} dB",
+   "label": "closest it ever comes to shaking out of control. The international standard for new machines allows {zoneALimitDb} dB"
+  },
+  {
+   "value": "{forceCut}%",
+   "label": "less shaking force on the bearings after the controller learns how the shaft is out of balance"
+  },
+  {
+   "value": "{dropContactMs} ms",
+   "label": "to float again after the power comes back at full speed"
   }
+ ],
+ "benchIntro": "Tune the magnets yourself. Drag the dot on the map to set how stiff and how damped they are. Press Lift to float the shaft, then Hammer test to hit it harder and harder until it touches down.",
+ "benchNote": "After each hit you see a tenth of a second, slowed down {slowdown} times. The motion is drawn {drawScale} times larger than it is, and each coil glows with its current. Settings in the unsafe part of the map do not count.",
+ "spinIntro": "No shaft is balanced perfectly, so it always wobbles a little. Pick a speed and how well it is balanced, and see the path its center takes. The dashed ring is the limit for a new machine.",
+ "spinNote": "A higher balance grade means a worse balance. Grade {grade} is normal for a compressor.",
+ "story": [
+  {
+   "heading": "Why Float a Shaft",
+   "text": "Ball bearings rub, wear out and need oil. Magnets hold a shaft without touching it, so it can spin faster and stay clean. Compressors and pumps use this today."
+  },
+  {
+   "heading": "Why It Is Hard",
+   "text": "A magnet pulls harder the closer the shaft gets. So the shaft always wants to snap to the nearest magnet, like two fridge magnets jumping together. A computer has to correct it all the time."
+  },
+  {
+   "heading": "What I Simulated",
+   "text": "A {shaftLengthMm} mm steel shaft with its motor and compressor wheel, two sets of magnets, the coils with their current limits, and position sensors. The shaft floats only {airGapMm} mm from the magnets."
+  },
+  {
+   "heading": "A Shaft That Bends",
+   "text": "At high speed the shaft bends like a spinning jump rope. The first controller did not know that and made it worse. The new one works out the bend from four sensors and uses the magnets to calm it."
+  },
+  {
+   "heading": "Words to Know",
+   "text": "Rpm means turns per minute. Sensitivity says how close a controller is to losing control, and lower is better. Zone A is what the standard asks of a new machine. Backup bearings catch the shaft when the magnets have no power."
+  }
+ ],
+ "section": [
+  "The shaft and its bearings, taken apart. The shaft spins. The magnets, sensors and backup bearings stand still."
+ ],
+ "sectionLabels": [
+  [
+   "impeller",
+   "Compressor wheel, {impellerKg} kg"
+  ],
+  [
+   "motor",
+   "Spinning part of the motor, {motorKg} kg"
+  ],
+  [
+   "collar",
+   "Collar, {collarKg} kg"
+  ],
+  [
+   "shaft",
+   "Shaft, {shaftLengthMm} mm long and {shaftDiameterMm} mm across"
+  ],
+  [
+   "bearingA",
+   "Bearing A, eight poles with copper coils"
+  ],
+  [
+   "bearingB",
+   "Bearing B, the same but carrying {bearingBShare}% of the weight"
+  ],
+  [
+   "sensor",
+   "Position sensors"
+  ],
+  [
+   "backup",
+   "Backup bearing, {clearanceUm} µm away from the shaft"
+  ]
+ ],
+ "results": [
+  {
+   "heading": "The Shaft Bends at Speed",
+   "text": [
+    "These are the shapes the shaft bends into. It passes the first one at about {bend1Rpm} rpm, well below its top speed of {maxRpm} rpm. So the controller has to deal with it."
+   ],
+   "chart": "@bendingShapes"
+  },
+  {
+   "heading": "The New Controller Stays Safe",
+   "text": [
+    "The first controller loses control of the bending shaft at every speed. The new one stays inside the limit for new machines at every speed."
+   ],
+   "chart": "@flexSensitivity"
+  },
+  {
+   "heading": "Learning the Wobble",
+   "text": [
+    "A shaft that is slightly out of balance shakes once per turn. The controller measures that shake and stops fighting it, so the shaft can turn around its natural center. At full speed the shaking force falls from {forcePlain} to {forceCancelled} N."
+   ],
+   "chart": "@cancelForce"
+  },
+  {
+   "heading": "Lifting Off after a Power Failure",
+   "text": [
+    "The power fails for {dropOffMs} ms at full speed. The shaft drops and hits its backup bearings with up to {dropPeak} N, about {dropWeights} times its weight. When the power returns, it floats again. This worked in all {dropPhases} tries.",
+    "The backup bearings must be slippery. If they grip too much, they fling the shaft around until it hits the magnets."
+   ],
+   "chart": "@dropTable"
+  },
+  {
+   "heading": "The Shaft May Be Softer Than Planned",
+   "text": [
+    "A finished shaft is never exactly like its drawing. The controller stays safe with a shaft up to {toleratedSoftening}% softer than it expects."
+   ],
+   "chart": "@tolerance"
+  },
+  {
+   "heading": "Measuring the Shaft It Has",
+   "text": [
+    "For a shaft that is {actualSoftening}% softer, the first try fails above {beforeStableTo} rpm. So the controller shakes the shaft gently while it stands still, listens to the answer and works out how stiff it is. After that it is safe at every speed."
+   ],
+   "chart": "@identified"
+  },
+  {
+   "heading": "Lifting Off",
+   "chart": "@lift",
+   "text": [
+    "Watch the shaft rise from its backup bearings. It lifts after {liftoffMs} ms, goes slightly too high and settles in the middle within {settleMs} ms."
+   ]
+  },
+  {
+   "heading": "How Hard a Hit It Can Take",
+   "chart": "@step",
+   "text": [
+    "A sudden push of {stepN} N on the compressor wheel is fine. At {failN} N the coils run out of current and the shaft touches down."
+   ]
+  }
+ ],
+ "log": [
+  {
+   "title": "The First Controller Would Have Wrecked the Machine",
+   "symptom": "It passed every test on a stiff shaft. On a shaft that bends it lost control at every speed.",
+   "cause": "I had left the bending out of the simulation.",
+   "fix": "The new controller is designed with the bending in it. I kept the old results on this page and say what they are."
+  },
+  {
+   "title": "The Simulation Was Broken, Not the Controller",
+   "symptom": "After a power failure at full speed, the shaft spiraled out of control. I redesigned the restart twice.",
+   "cause": "My simulation took steps that were too long. Each one added a little energy that would not be there on a machine.",
+   "fix": "The spinning motion now uses its exact solution. The original design worked all along."
+  },
+  {
+   "title": "Magnets That Pushed",
+   "symptom": "With a large command, the magnet pulled less instead of more.",
+   "cause": "The simulation let the current in a coil go below zero, which the amplifier cannot do.",
+   "fix": "The current now stops at zero and at its upper limit, and a test checks both."
+  },
+  {
+   "title": "Safe but Weak",
+   "symptom": "My first settings had the best safety score. A push of {firstStepN} N still knocked the shaft down.",
+   "cause": "The score says how close the controller is to losing control. It does not say how strong it is.",
+   "fix": "I gave up a little of the score and got {stepGainPercent}% more strength."
+  }
+ ],
+ "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+ "tests": [
+  "The shaft's weight and balance match adding up thousands of thin slices.",
+  "The magnets' pull matches the formula, and their current stays inside its limits.",
+  "The spinning motion matches a separate solution at every speed.",
+  "Without a controller the shaft falls to one side. With it, the shaft floats at every speed.",
+  "Safety measured in the simulation matches the calculated value.",
+  "Once lifted, the shaft settles without touching again.",
+  "A thin steel bar bends at the published frequencies.",
+  "A setting that makes no sense is rejected with a clear message."
+ ],
+ "notes": [
+  {
+   "heading": "Where the Numbers Come From",
+   "text": "A script reads every number on this page from saved simulation results."
+  },
+  {
+   "heading": "What Is Left Out",
+   "text": "The magnets are simplified and never overload with magnetism. The backup bearings do not heat up or wear."
+  },
+  {
+   "heading": "The Test Bench Above",
+   "text": "It is the same simulation, rewritten for your browser and checked against the original."
+  },
+  {
+   "heading": "References",
+   "text": "ISO 14839-2 and 14839-3 for the limits. Schweitzer and Maslen (2009), Magnetic Bearings. ISO 1940-1 for balance grades."
+  }
+ ],
+ "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('campbell')      % seconds\nrunStudy('sensitivity')   % seconds\nrunStudy('lift')          % under a minute\nrunStudy('runup')         % a few minutes\nrunStudy('step')          % a few minutes\nrunStudy('map')           % under a minute\nrunStudy('flexible')      % seconds\nrunStudy('cancel')        % about 2 minutes\nrunStudy('drop')          % about 5 minutes\nrunStudy('identify')      % about 2 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+ "drop": {
+  "intro": "The magnets lose power for {dropOffMs} ms while the shaft spins at {maxRpm} rpm. You look at the ends of the shaft, and the dot is its center. At the dashed ring it touches the backup bearing. At the solid ring it would hit the magnet.",
+  "note": "The line is blue while the power is off and dark once it is back."
+ }
 }

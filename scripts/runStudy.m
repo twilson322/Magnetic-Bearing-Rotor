@@ -1,31 +1,32 @@
 function runStudy(name)
 %RUNSTUDY Run one study ('campbell', 'sensitivity', 'lift', 'runup', 'step', 'map', 'flexible',
-%   'cancel', 'drop' or 'identify') with the default parameters and save its result to results/<name>.mat.
+%   'cancel', 'drop' or 'identify') with the default parameters and save its result to
+%   results/<name>.mat.
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root);
-p = amb.defaultParameters();
-amb.validateParameters(p);
+parameters = amb.defaultParameters();
+amb.validateParameters(parameters);
 switch name
     case 'campbell'
-        result = amb.analysis.campbellStudy(p);
+        result = amb.analysis.campbellStudy(parameters);
     case 'sensitivity'
-        result = amb.analysis.sensitivityStudy(p);
+        result = amb.analysis.sensitivityStudy(parameters);
     case 'lift'
-        result = amb.analysis.liftStudy(p);
+        result = amb.analysis.liftStudy(parameters);
     case 'runup'
-        result = amb.analysis.runupStudy(p);
+        result = amb.analysis.runupStudy(parameters);
     case 'step'
-        result = amb.analysis.stepStudy(p);
+        result = amb.analysis.stepStudy(parameters);
     case 'map'
-        result = amb.analysis.gainMapStudy(p);
+        result = amb.analysis.gainMapStudy(parameters);
     case 'flexible'
-        result = amb.analysis.flexibleStudy(p);
+        result = amb.analysis.flexibleStudy(parameters);
     case 'cancel'
-        result = amb.analysis.cancelStudy(p);
+        result = amb.analysis.cancelStudy(parameters);
     case 'drop'
-        result = amb.analysis.dropStudy(p);
+        result = amb.analysis.dropStudy(parameters);
     case 'identify'
-        result = amb.analysis.identifyStudy(p);
+        result = amb.analysis.identifyStudy(parameters);
     otherwise
         error('amb:unknownStudy', 'unknown study "%s"', name);
 end
