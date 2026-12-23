@@ -34,6 +34,7 @@ results = fullfile(root, 'results');
 if ~exist(results, 'dir')
     mkdir(results);
 end
-save('-v7', fullfile(results, [name, '.mat']), 'result', 'p');
+saved = struct('result', {result}, 'p', parameters);
+save('-v7', fullfile(results, [name, '.mat']), '-struct', 'saved');
 fprintf('saved results/%s.mat\n', name);
 end
