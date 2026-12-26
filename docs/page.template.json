@@ -1,19 +1,19 @@
 {
-  "summary": "A simulated compressor shaft that floats on magnets at {maxRpm} rpm and catches itself after a power failure.",
+  "summary": "A simulated compressor shaft that floats on magnets at {maxRpm} rpm without touching anything, and recovers after a power failure.",
   "coverAlt": "A compressor rotor with a bladed impeller held between two copper-wound magnetic bearings on a chrome-yellow background",
-  "dek": "This shaft weighs {massKg} kg, spins {maxRpm} times a minute and touches nothing. Electromagnets hold it in the air. They only pull, so without a computer the shaft would snap to one side at once. I simulated the shaft, its magnets and the controller that corrects them ten thousand times a second.",
+  "dek": "This shaft weighs {massKg} kg, spins {maxRpm} times a minute and touches nothing. Electromagnets hold it in the air. They can only pull, so without control the shaft would hit one side at once. I simulated the shaft, its magnets and the controller that corrects them ten thousand times a second.",
   "figures": [
     {
       "value": "{bend1Rpm} rpm",
-      "label": "speed at which the shaft starts to bend like a jump rope. It has to pass through this on the way up"
+      "label": "speed at which the shaft starts to bend. It has to pass through this speed on the way up"
     },
     {
       "value": "{flexWorstDb} dB",
-      "label": "closest it ever comes to shaking out of control. The international standard for new machines allows {zoneALimitDb} dB"
+      "label": "sensitivity peak, a standard measure of how close the controller is to instability. The international standard for new machines allows {zoneALimitDb} dB"
     },
     {
       "value": "{forceCut}%",
-      "label": "less shaking force on the bearings after the controller learns how the shaft is out of balance"
+      "label": "less force on the bearings after the controller learns how the shaft is out of balance"
     },
     {
       "value": "{dropContactMs} ms",
@@ -22,7 +22,7 @@
   ],
   "benchIntro": "Tune the magnets yourself. Drag the dot on the map to set how stiff and how damped they are. Press Lift to float the shaft, then Hammer test to hit it harder and harder until it touches down.",
   "benchNote": "After each hit you see a tenth of a second, slowed down {slowdown} times. The motion is drawn {drawScale} times larger than it is, and each coil glows with its current. Settings in the unsafe part of the map do not count.",
-  "spinIntro": "Every shaft is slightly out of balance, so it wobbles a little. Pick a speed and how well it is balanced, and see the path its center takes. The dashed ring is the limit for a new machine.",
+  "spinIntro": "Every shaft is slightly out of balance, so it vibrates a little. Pick a speed and how well it is balanced, and see the path its center takes. The dashed ring is the limit for a new machine.",
   "spinNote": "A higher balance grade means a worse balance. Grade {grade} is normal for a compressor.",
   "story": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "heading": "Why It Is Hard",
-      "text": "A magnet pulls harder the closer the shaft gets. So the shaft always wants to snap to the nearest magnet, like two fridge magnets jumping together. A computer has to correct it all the time."
+      "text": "A magnet pulls harder the closer the shaft gets, so the shaft is always pulled toward the nearest magnet. A computer has to correct it all the time."
     },
     {
       "heading": "What I Simulated",
@@ -39,11 +39,11 @@
     },
     {
       "heading": "A Shaft That Bends",
-      "text": "At high speed the shaft bends like a spinning jump rope. The first controller did not know that and made it worse. The new one works out the bend from four sensors and uses the magnets to reduce it."
+      "text": "At high speed the shaft bends like a spinning jump rope. My first controller did not include that and made it worse. The new one estimates the bending from four sensors and uses the magnets to reduce it."
     },
     {
       "heading": "Words to Know",
-      "text": "Rpm means turns per minute. Sensitivity says how close a controller is to losing control, and lower is better. Zone A is what the standard asks of a new machine. Backup bearings catch the shaft when the magnets have no power."
+      "text": "Rpm means turns per minute. Sensitivity says how close a controller is to instability, and lower is better. Zone A is what the standard asks of a new machine. Backup bearings catch the shaft when the magnets have no power."
     }
   ],
   "section": [
@@ -92,16 +92,16 @@
       "chart": "@bendingShapes"
     },
     {
-      "heading": "The New Controller Stays Safe",
+      "heading": "The New Controller Is Stable at Every Speed",
       "text": [
-        "The first controller loses control of the bending shaft at every speed. The new one stays inside the limit for new machines at every speed."
+        "With the first controller, the bending shaft is unstable at every speed. The new one stays inside the limit for new machines at every speed."
       ],
       "chart": "@flexSensitivity"
     },
     {
-      "heading": "Learning the Wobble",
+      "heading": "Learning the Imbalance",
       "text": [
-        "A shaft that is slightly out of balance shakes once per turn. The controller measures that shake and stops fighting it, so the shaft can turn around its natural center. At full speed the shaking force falls from {forcePlain} to {forceCancelled} N."
+        "A shaft that is slightly out of balance vibrates once per turn. The controller measures that vibration and stops reacting to it, so the shaft can turn around its natural center. At full speed the force on the bearings falls from {forcePlain} to {forceCancelled} N."
       ],
       "chart": "@cancelForce"
     },
@@ -109,7 +109,7 @@
       "heading": "Lifting Off after a Power Failure",
       "text": [
         "The power fails for {dropOffMs} ms at full speed. The shaft drops and hits its backup bearings with up to {dropPeak} N, about {dropWeights} times its weight. When the power returns, it floats again. This worked in all {dropPhases} tries.",
-        "The backup bearings must be slippery. If they grip too much, they fling the shaft around until it hits the magnets."
+        "The backup bearings need low friction. With too much friction, they throw the shaft around until it hits the magnets."
       ],
       "chart": "@dropTable"
     },
@@ -121,9 +121,9 @@
       "chart": "@tolerance"
     },
     {
-      "heading": "Measuring the Shaft It Has",
+      "heading": "Measuring the Stiffness of the Shaft",
       "text": [
-        "For a shaft that is {actualSoftening}% softer, the first try fails above {beforeStableTo} rpm. So the controller shakes the shaft gently while it stands still, listens to the answer and works out how stiff it is. After that it is safe at every speed."
+        "For a shaft that is {actualSoftening}% softer, the first controller fails above {beforeStableTo} rpm. So the system vibrates the shaft gently while it stands still, measures the response and calculates how stiff it is. After that it is stable at every speed."
       ],
       "chart": "@identified"
     },
@@ -145,13 +145,13 @@
   "log": [
     {
       "title": "The First Controller Failed on a Shaft That Bends",
-      "symptom": "It passed every test on a stiff shaft. On a shaft that bends it lost control at every speed.",
+      "symptom": "It passed every test on a stiff shaft. With a shaft that bends, it was unstable at every speed.",
       "cause": "I had left the bending out of the simulation.",
       "fix": "The new controller is designed with the bending in it. I kept the old results on this page and say what they are."
     },
     {
       "title": "The Simulation Was Broken, Not the Controller",
-      "symptom": "After a power failure at full speed, the shaft spiraled out of control. I redesigned the restart twice.",
+      "symptom": "After a power failure at full speed, the shaft became unstable. I redesigned the restart twice.",
       "cause": "My simulation took steps that were too long. Each one added a little energy that would not be there on a machine.",
       "fix": "The spinning motion now uses its exact solution. The original design worked all along."
     },
@@ -163,8 +163,8 @@
     },
     {
       "title": "Safe but Weak",
-      "symptom": "My first settings had the best safety score. A push of {firstStepN} N still knocked the shaft down.",
-      "cause": "The score says how close the controller is to losing control. It does not say how strong it is.",
+      "symptom": "My first settings had the best safety score, but a push of {firstStepN} N still made the shaft touch down.",
+      "cause": "The score measures how close the controller is to instability. It does not measure how strong it is.",
       "fix": "I gave up a little of the score and got {stepGainPercent}% more strength."
     }
   ],

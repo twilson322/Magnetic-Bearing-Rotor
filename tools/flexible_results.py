@@ -106,7 +106,7 @@ def flex_sensitivity_chart(results):
         "type": "line",
         "x": rounded(rpm, 0),
         "xLabel": "Spin speed, rpm",
-        "yLabel": "Closeness to losing control, dB",
+        "yLabel": "Sensitivity peak, dB",
         "digits": 2,
         "xDigits": 0,
         "series": [
@@ -131,13 +131,13 @@ def cancel_force_chart(results):
         "type": "line",
         "x": rounded(cancel_rpm, 0),
         "xLabel": "Spin speed, rpm",
-        "yLabel": "Shaking force on the bearings, N",
+        "yLabel": "Vibration force on the bearings, N",
         "digits": 1,
         "xDigits": 0,
         "series": [
             {"name": "Without learning", "y": rounded(np.asarray(results.cancel.force_N)[:, 0], 2)},
             {
-                "name": "After learning the wobble",
+                "name": "After learning the imbalance",
                 "y": rounded(np.asarray(results.cancel.force_N)[:, 1], 2),
             },
         ],
@@ -188,7 +188,7 @@ def identified_chart(results):
                 "y": [float(f"{v:.4g}") for v in micrometres_per_amp(results.identify.modelCurve)],
             },
             {
-                "name": "Shaft worked out from the measurement",
+                "name": "Shaft stiffness from the measurement",
                 "y": [float(f"{v:.4g}") for v in micrometres_per_amp(results.identify.fittedCurve)],
             },
             {
@@ -214,7 +214,7 @@ def tolerance_chart(results):
         "markers": True,
         "x": rounded(results.factor, 2),
         "xLabel": "Stiffness of the shaft, 1 means as designed",
-        "yLabel": "Closeness to losing control, dB",
+        "yLabel": "Sensitivity peak, dB",
         "digits": 1,
         "xDigits": 2,
         "series": [
