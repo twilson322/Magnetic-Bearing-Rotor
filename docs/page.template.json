@@ -22,7 +22,7 @@
  ],
  "benchIntro": "Tune the magnets yourself. Drag the dot on the map to set how stiff and how damped they are. Press Lift to float the shaft, then Hammer test to hit it harder and harder until it touches down.",
  "benchNote": "After each hit you see a tenth of a second, slowed down {slowdown} times. The motion is drawn {drawScale} times larger than it is, and each coil glows with its current. Settings in the unsafe part of the map do not count.",
- "spinIntro": "No shaft is balanced perfectly, so it always wobbles a little. Pick a speed and how well it is balanced, and see the path its center takes. The dashed ring is the limit for a new machine.",
+ "spinIntro": "Every shaft is slightly out of balance, so it wobbles a little. Pick a speed and how well it is balanced, and see the path its center takes. The dashed ring is the limit for a new machine.",
  "spinNote": "A higher balance grade means a worse balance. Grade {grade} is normal for a compressor.",
  "story": [
   {
@@ -39,7 +39,7 @@
   },
   {
    "heading": "A Shaft That Bends",
-   "text": "At high speed the shaft bends like a spinning jump rope. The first controller did not know that and made it worse. The new one works out the bend from four sensors and uses the magnets to calm it."
+   "text": "At high speed the shaft bends like a spinning jump rope. The first controller did not know that and made it worse. The new one works out the bend from four sensors and uses the magnets to reduce it."
   },
   {
    "heading": "Words to Know",
@@ -144,7 +144,7 @@
  ],
  "log": [
   {
-   "title": "The First Controller Would Have Wrecked the Machine",
+   "title": "The First Controller Failed on a Shaft That Bends",
    "symptom": "It passed every test on a stiff shaft. On a shaft that bends it lost control at every speed.",
    "cause": "I had left the bending out of the simulation.",
    "fix": "The new controller is designed with the bending in it. I kept the old results on this page and say what they are."
