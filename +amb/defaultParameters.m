@@ -10,9 +10,10 @@ parameters.shaft.density_kgpm3 = 7850;
 % Disks: thrust collar, motor rotor and impeller. Columns are mass (kg), polar inertia (kg m^2),
 % transverse inertia about the disk's own center (kg m^2) and axial position (m).
 parameters.disks.names = {'Thrust collar', 'Motor rotor', 'Impeller'};
-parameters.disks.table = [0.8, 1.8e-3, 0.9e-3, 0.06;
-    3.0, 2.4e-3, 3.7e-3, 0.30;
-    2.0, 6.0e-3, 3.5e-3, 0.56];
+% The numbers come from the CAD. The impeller includes the plate and the screw that hold it.
+parameters.disks.table = [0.802, 1.80e-3, 0.907e-3, 0.060;
+    3.001, 2.40e-3, 6.98e-3, 0.300;
+    1.427, 2.52e-3, 1.83e-3, 0.5555];
 
 % Radial bearings A and B, each with one differential electromagnet pair per axis, and their
 % displacement sensors outboard of them.
@@ -47,7 +48,7 @@ parameters.control.derivativeFilter_Hz = 800;
 
 % Unbalance: ISO 1940 grade G2.5, eccentricity times maximum spin speed, placed at the impeller.
 parameters.unbalance.grade_mps = 2.5e-3;
-parameters.unbalance.position_m = 0.56;
+parameters.unbalance.position_m = 0.5555;
 parameters.speed.max_rpm = 30000;
 parameters.speed.campbell_rpm = 0:250:30000;
 parameters.speed.sensitivity_rpm = 0:2500:30000;
@@ -110,13 +111,13 @@ parameters.drop.step_s = 1e-5;
 % luck.
 parameters.drop.phases = 6;
 parameters.drop.friction = 0.05;
-parameters.drop.frictionSweep = [0.02, 0.05, 0.1, 0.15, 0.2, 0.3];
+parameters.drop.frictionSweep = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5];
 parameters.drop.backupStiffness_Npm = 3e7;
 parameters.drop.backupDamping_Nspm = 6e3;
 
 % Identification: sines injected into bearings A and B in one plane with the rotor levitated and
 % still. The rotor being identified differs from the model by these factors.
-parameters.identify.actualModulus = 0.70;
+parameters.identify.actualModulus = 0.69;
 parameters.identify.modulusSweep = 0.6:0.05:1.4;
 parameters.identify.actualForceGain = 0.93;
 parameters.identify.actualNegativeStiffness = 1.12;

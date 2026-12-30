@@ -69,6 +69,13 @@ for pickIndex = 1:numel(pick)
         conj(atBearings(3)) * atBearings(4));
 end
 frequency = imag(lambda(pick));
+if spin == 0
+    % Without spin every mode comes as an equal forward and backward pair, so turn is only noise.
+    paired = sort(frequency).';
+    forward = paired([1, 3]);
+    backward = paired([2, 4]);
+    return
+end
 [~, order] = sort(turn, 'descend');
 forward = sort(frequency(order(1:2))).';
 backward = sort(frequency(order(3:4))).';
